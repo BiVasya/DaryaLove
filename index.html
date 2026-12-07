@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для тебя ❤️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0d0d0d;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    animation: fadeIn 0.8s ease forwards;
+  }
+
+  .screen.active { display: flex; }
+
+  h1, h2, p {
+    color: white;
+    text-shadow: 0 4px 15px rgba(255, 75, 139, 0.3);
+    line-height: 1.4;
+    max-width: 90%;
+  }
+
+  h1 { font-size: 1.8em; margin-bottom: 25px; }
+  h2 { font-size: 1.5em; margin-bottom: 20px; }
+  p { font-size: 1.1em; color: #e0e0e0; margin-bottom: 25px; font-weight: 500; }
+
+  .hint {
+    color: #888;
+    font-size: 0.85em;
+    margin-top: -10px;
+    margin-bottom: 20px;
+  }
+
+  .btn {
+    padding: 15px 35px;
+    font-size: 1.1em;
+    color: white;
+    background: linear-gradient(135deg, #ff4b8b, #ff758c);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(255, 75, 139, 0.4);
+    transition: all 0.3s ease;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  .btn:hover { transform: scale(1.05); }
+  .btn:active { transform: scale(0.95); }
+
+  .pulse { animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 75, 139, 0.7); }
+    70% { box-shadow: 0 0 0 20px rgba(255, 75, 139, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 75, 139, 0); }
+  }
+
+  input {
+    padding: 15px;
+    font-size: 1.1em;
+    border-radius: 12px;
+    border: 2px solid #333;
+    background: #1a1a1a;
+    color: white;
+    text-align: center;
+    outline: none;
+    width: 80%;
+    max-width: 300px;
+    transition: border 0.3s;
+  }
+
+  input:focus { border-color: #ff4b8b; }
+
+  .error-msg {
+    color: #ff4b8b;
+    font-size: 0.9em;
+    margin-top: 10px;
+    height: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .error-msg.show { opacity: 1; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .shake { animation: shake 0.5s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    50% { transform: translateX(10px); }
+    75% { transform: translateX(-10px); }
+  }
+
+  .button-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-no {
+    background: linear-gradient(135deg, #555, #333);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  #feedback-message {
+    display: none;
+    color: white;
+    font-size: 1.3em;
+    font-weight: bold;
+    margin-top: 25px;
+    animation: fadeIn 0.5s ease;
+    max-width: 90%;
+  }
+
+  .emoji {
+    position: absolute;
+    font-size: 1.8em;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  @keyframes fallDown {
+    0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(-360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+  
+  <div id="screen1" class="screen active">
+    <h1>Привет... у меня есть для тебя кое-что важное.</h1>
+    <button class="btn pulse" onclick="nextScreen(2)">Нажми</button>
+  </div>
+
+  
+  <div id="screen2" class="screen">
+    <h2>Ты помнишь, как меня зовут?</h2>
+    <input type="text" id="nameInput" placeholder="Введи имя..." autocomplete="off">
+    <div class="error-msg" id="nameError">Не так... Попробуй еще раз 😉</div>
+    <button class="btn" onclick="checkName()">Далее</button>
+  </div>
+
+  
+  <div id="screen3" class="screen">
+    <h2>Когда я начал с тобой сильно общаться?</h2>
+    <p class="hint">Пример: 11.11.2044</p>
+    <input type="text" id="dateInput" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
+    <div class="error-msg" id="dateError">Не так... Вспоминай 😉</div>
+    <button class="btn pulse" onclick="checkDate()">Готова?</button>
+  </div>
+
+  
+  <div id="screen4" class="screen">
+    <h2>Я давно хотел тебе сказать,<br>но боялся...</h2>
+    <button class="btn" onclick="nextScreen(5)">Что же?</button>
+  </div>
+
+  
+  <div id="screen5" class="screen">
+    <h2>Спустя несколько дней общений я понял то что очень добрая и хорошая</h2>
+    <button class="btn" onclick="nextScreen(6)">А что же дальше?</button>
+  </div>
+
+  
+  <div id="screen6" class="screen">
+    <h2>Да я очень сильно боялся как же тебе сказать, но вспомнил то что я могу сделать это по другому</h2>
+    <button class="btn" onclick="nextScreen(7)">Давай дальше</button>
+  </div>
+
+  
+  <div id="screen7" class="screen">
+    <h2>Если тебе так интересно то нажми на продолжить</h2>
+    <button class="btn pulse" onclick="nextScreen(8)">Продолжить</button>
+  </div>
+
+  
+  <div id="screen8" class="screen">
+    <h2>Я давно хотел признаться...</h2>
+    <p>
+      то что я тебя люблю.<br><br>
+      Если это не взаимно, то давай останемся просто лучшими друзьями, потому что потерять тебя = потерять смысл к дружбе.
+    </p>
+    
+    <div class="button-group" id="choice-buttons">
+      <button class="btn pulse" onclick="answer('yes')">Взаимно ❤️</button>
+      <button class="btn btn-no" onclick="answer('no')">Не взаимно 💔</button>
+    </div>
+
+    <div id="feedback-message"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ==========================================
+    const TELEGRAM_BOT_TOKEN = '9285423207:AAHq5yzC4QKzUxmUoFHEhw1DKwUlkeRjDYA'; 
+    const TELEGRAM_CHAT_ID = '7866836631'; 
+
+    
+    function nextScreen(screenNumber) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen' + screenNumber).classList.add('active');
+    }
+
+    
+    function checkName() {
+      const name = document.getElementById('nameInput').value.trim().toLowerCase();
+      const validNames = ['алексей', 'леша', 'лёша', 'алеша', 'алёша'];
+      
+      if (validNames.includes(name)) {
+        document.getElementById('nameError').classList.remove('show');
+        nextScreen(3);
+      } else {
+        showError('nameError', 'nameInput');
+      }
+    }
+
+    
+    function checkDate() {
+      const date = document.getElementById('dateInput').value.replace(/\D/g, '');
+      if (date === '01122026') {
+        document.getElementById('dateError').classList.remove('show');
+        nextScreen(4);
+      } else {
+        showError('dateError', 'dateInput');
+      }
+    }
+
+    function showError(errorId, inputId) {
+      const error = document.getElementById(errorId);
+      const input = document.getElementById(inputId);
+      error.classList.add('show');
+      input.classList.add('shake');
+      setTimeout(() => input.classList.remove('shake'), 500);
+    }
+
+    
+    document.getElementById('nameInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkName();
+    });
+    document.getElementById('dateInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkDate();
+    });
+
+    
+    function answer(choice) {
+      document.getElementById('choice-buttons').style.display = 'none';
+      
+      const feedback = document.getElementById('feedback-message');
+      feedback.style.display = 'block';
+
+      if (choice === 'yes') {
+        feedback.innerText = "Я самый счастливый человек на свете! ❤️";
+        feedback.style.color = "#ff758c";
+        startHearts();
+        sendToTelegram("💖 ОНА ОТВЕТИЛА: ВЗАИМНО! ❤️");
+      } else {
+        feedback.innerText = "Спасибо за честность. Ты самый лучший друг. 🫂";
+        feedback.style.color = "#aaa";
+        startSadFaces();
+        sendToTelegram("💔 ОНА ОТВЕТИЛА: НЕ ВЗАИМНО. (Остались друзьями)");
+      }
+    }
+
+    
+    function sendToTelegram(messageText) {
+      if (TELEGRAM_BOT_TOKEN === 'ВСТАВЬ_СЮДА_ТОКЕН_БОТА') {
+        console.log("Telegram не настроен. Сообщение: " + messageText);
+        return;
+      }
+
+      const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+      const data = {
+        chat_id: TELEGRAM_CHAT_ID,
+        text: messageText,
+        parse_mode: 'HTML'
+      };
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (!data.ok) console.error("Ошибка ТГ:", data);
+      })
+      .catch(error => console.error("Ошибка сети:", error));
+    }
+
+    
+    function startHearts() {
+      const emojis = ['❤️','💕','💖','💗','🌹', '✨'];
+      const interval = setInterval(() => {
+        const el = document.createElement('div');
+        el.className = 'emoji';
+        el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.bottom = '-50px';
+        const duration = 2 + Math.random() * 2;
+        el.style.animation = `floatUp ${duration}s linear forwards`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), duration * 1000);
+      }, 150);
+      setTimeout(() => clearInterval(interval), 7000);
+    }
+
+    
+    function startSadFaces() {
+      const emojis = ['😢','😔','💔','🥀', '🫂'];
+      const interval = setInterval(() => {
+        const el = document.createElement('div');
+        el.className = 'emoji';
+        el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.top = '-50px';
+        const duration = 3 + Math.random() * 2;
+        el.style.animation = `fallDown ${duration}s linear forwards`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), duration * 1000);
+      }, 300);
+      setTimeout(() => clearInterval(interval), 7000);
+    }
+  </script>
+</body>
+</html>
